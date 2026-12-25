@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merry Christmas, Cody</title>
+<meta name="claude:search" content="An interactive Christmas card with a golf theme, set on a 3D clifftop golf hole above the ocean at winter dusk with falling snow. The camera flies over the course, a tee shot is tracked with a glowing tracer, a letter and a five-hole scorecard quiz appear, and a present on the green opens so a golf ball flies out toward the screen before photos and a video appear as polaroids. Like a cinematic digital greeting card or surprise gift page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--green:#0d2b21;--cream:#f4efe4;--gold:#c9a45c;--wine:#7a1220;--glass:rgb(9 22 17/.62);--line:rgb(201 164 92/.38)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(#1b1d3a,#6d4a62 55%,#e3a27f 72%,#1d3a44 73%,#0f2630);color:var(--cream);font:16px/1.55 Jost,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.serif{font-family:"Cormorant Garamond",Georgia,serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgb(5 10 12/.55))}
+#ui{position:fixed;inset:0;pointer-events:none}
+.screen{position:absolute;inset:0;display:none;padding:max(22px,env(safe-area-inset-top)) 20px max(22px,env(safe-area-inset-bottom))}
+.screen.on{display:flex}
+.panel{pointer-events:auto;background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 60px rgb(0 0 0/.35);transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out}
+.in{animation:rise .9s cubic-bezier(.2,.9,.25,1) both}
+@keyframes rise{from{opacity:0;transform:perspective(1000px) translateY(30px) translateZ(-120px) rotateX(12deg)}}
+.btn{pointer-events:auto;background:var(--cream);color:var(--green);font-weight:500;font-size:16px;padding:14px 30px;border-radius:999px;min-height:48px;box-shadow:0 10px 30px rgb(0 0 0/.35);transition:transform .15s,background .2s}
+.btn:hover{background:#fff;transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.small{font-size:14px;color:rgb(244 239 228/.75)}
+</style>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="vig"></div>
+<div id="ui">
+
+<style>
+#intro{flex-direction:column;justify-content:space-between}
+#intro .top{max-width:640px}
+#intro .mark{font-size:14px;color:var(--gold);display:flex;gap:10px;align-items:center;margin:0 0 10px}
+#intro .mark::before{content:"";width:28px;height:1px;background:var(--gold)}
+#intro h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(44px,9vw,88px);line-height:.98;margin:0;text-shadow:0 4px 30px rgb(0 0 0/.35)}
+#intro h1 i{font-weight:500;color:var(--gold)}
+#intro p{max-width:34em;font-size:17px;margin:14px 0 0;color:rgb(244 239 228/.88);text-shadow:0 2px 12px rgb(0 0 0/.5)}
+#intro .bottom{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+</style>
+<section class="screen on" id="intro">
+  <div class="top in">
+    <p class="mark">Hole 25 · The ocean course</p>
+    <h1>Merry Christmas,<br><i>Cody</i></h1>
+    <p>Santa left something for you on the green. First a short note, then five holes to play.</p>
+  </div>
+  <div class="bottom in" style="animation-delay:.3s">
+    <button class="btn" id="start">Tee off</button>
+    <span class="small">Best with sound off and lights low</span>
+  </div>
+</section>
+
+<style>
+#flight{align-items:flex-end;justify-content:center}
+#flight p{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(28px,6vw,44px);margin:0 0 8vh;text-shadow:0 4px 20px rgb(0 0 0/.5)}
+</style>
+<section class="screen" id="flight"><p id="flightTxt">Fore…</p></section>
+
+<style>
+#note{align-items:center;justify-content:flex-start}
+.letter{width:min(520px,100%);max-height:min(78vh,760px);overflow:auto;padding:30px 28px 24px}
+.letter h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-style:italic;font-size:40px;line-height:1;margin:0 0 16px;color:var(--gold)}
+.letter p{margin:0 0 14px;font-size:16.5px;line-height:1.65;color:rgb(244 239 228/.92)}
+.letter .sig{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:26px;text-align:right;margin:8px 0 18px;color:var(--gold)}
+@media(max-width:700px){#note{align-items:flex-end}.letter{max-height:72vh}}
+</style>
+<section class="screen" id="note">
+  <div class="panel letter in" id="noteCard"></div>
+</section>
+
+<style>
+#quiz{align-items:center;justify-content:flex-start}
+.card{width:min(480px,100%);padding:0;overflow:hidden}
+.card header{display:flex;justify-content:space-between;align-items:baseline;padding:14px 22px;border-bottom:1px solid var(--line);font-size:14px;color:rgb(244 239 228/.75)}
+.card header b{font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:600;color:var(--gold)}
+.card .body{padding:20px 22px 22px}
+.prog{display:flex;gap:6px;padding:0 22px;margin-top:-1px}
+.prog i{flex:1;height:2px;background:rgb(244 239 228/.15)}
+.prog i.d{background:var(--gold)}
+.q{font-family:"Cormorant Garamond",serif;font-size:clamp(27px,6vw,34px);line-height:1.12;font-weight:600;margin:0 0 18px}
+.opts{position:relative;display:flex;flex-direction:column;gap:10px}
+.opt{text-align:left;background:rgb(255 255 255/.06);border:1px solid rgb(244 239 228/.2);padding:13px 16px;border-radius:12px;min-height:48px;font-size:16px;transition:background .2s,border-color .2s,left .3s,top .3s}
+.opt:hover{border-color:var(--gold)}
+.opt.pick{background:var(--gold);border-color:var(--gold);color:var(--green)}
+.opt.run{align-self:flex-start;max-width:100%;transition:transform .35s cubic-bezier(.3,1.4,.5,1),background .2s,border-color .2s}
+.reply{min-height:30px;margin:16px 0 0;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:23px;line-height:1.2;color:var(--gold);opacity:0;transition:opacity .4s}
+.reply.on{opacity:1}
+.next{margin-top:16px;visibility:hidden}
+.next.on{visibility:visible}
+@media(max-width:700px){#quiz{align-items:flex-end}}
+</style>
+<section class="screen" id="quiz">
+  <div class="panel card" id="qcard">
+    <header><span id="qnum"></span><b id="par"></b></header>
+    <div class="prog" id="prog"></div>
+    <div class="body">
+      <p class="q" id="qtext"></p>
+      <div class="opts" id="opts"></div>
+      <p class="reply" id="reply"></p>
+      <button class="btn next" id="next">Next hole</button>
+    </div>
+  </div>
+</section>
+
+<style>
+#giftScreen{flex-direction:column;justify-content:space-between;align-items:center;text-align:center}
+#giftScreen h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(34px,7vw,56px);line-height:1;margin:4vh 0 0;text-shadow:0 4px 24px rgb(0 0 0/.5)}
+#giftScreen h2 i{color:var(--gold);font-weight:500}
+#giftHit{position:absolute;inset:0;background:none;pointer-events:auto;cursor:pointer}
+#hint{position:relative;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(24px,5vw,34px);margin:0 0 6vh;text-shadow:0 2px 16px rgb(0 0 0/.6);pointer-events:none}
+</style>
+<section class="screen" id="giftScreen">
+  <button id="giftHit" aria-label="Open your present"></button>
+  <h2 class="in">Your present is <i>on the green</i></h2>
+  <p id="hint">Tap the present</p>
+</section>
+
+<style>
+#reveal{display:none;overflow:auto;pointer-events:auto;background:linear-gradient(rgb(6 14 12/.15),rgb(6 14 12/.72) 34%,rgb(6 14 12/.9));padding:9vh 16px 60px;text-align:center}
+#reveal.on{display:block}
+#reveal h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(40px,8vw,72px);line-height:1;margin:0;text-shadow:0 4px 30px rgb(0 0 0/.5)}
+#reveal h2 i{color:var(--gold);font-weight:500}
+#reveal .sub{margin:10px 0 0;color:rgb(244 239 228/.8)}
+.photos{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 16px;margin:34px auto 40px;max-width:1180px;perspective:1400px}
+.pol{background:#fbf8f1;padding:9px 9px 0;border-radius:3px;box-shadow:0 18px 40px rgb(0 0 0/.5);width:clamp(140px,40vw,210px);color:#2a2a26;cursor:zoom-in;transform-style:preserve-3d;transition:transform .3s}
+.pol .ph{aspect-ratio:1;width:100%;object-fit:cover;display:block;border-radius:1px;background:#222}
+.pol p{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:21px;margin:6px 0 8px;line-height:1.1}
+.pol:hover{transform:translateZ(40px) rotate(0deg)!important}
+.vwrap{position:relative;display:block}
+.play{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgb(0 0 0/.55);color:#fff;font:500 13px Jost,sans-serif;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.closing{width:min(520px,100%);margin:0 auto;padding:26px 26px 20px;text-align:left;opacity:0;transition:opacity 1s}
+.closing.on{opacity:1}
+.closing h3{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:32px;color:var(--gold);margin:0 0 8px;line-height:1.05}
+.closing p{margin:0 0 10px;color:rgb(244 239 228/.9)}
+.closing .sig{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:24px;text-align:right;color:var(--gold);margin:6px 0 0}
+.again{background:none;color:rgb(244 239 228/.7);text-decoration:underline;margin-top:22px;padding:12px}
+#lb{position:fixed;inset:0;background:rgb(4 10 8/.9);display:none;place-items:center;padding:20px;width:100%;pointer-events:auto}
+#lb.on{display:grid}
+#lb .pol{width:min(500px,92vw);cursor:zoom-out;transform:none!important}
+#lb .pol .ph{aspect-ratio:auto;max-height:74vh;object-fit:contain;background:#000}
+</style>
+<section class="screen" id="reveal">
+  <h2>Hole in one, <i>Cody</i></h2>
+  <p class="sub">A few of my favorite moments with you</p>
+  <div class="photos" id="photos"></div>
+  <div class="panel closing" id="closing"></div>
+  <button class="again" id="again">Play the hole again</button>
+</section>
+</div>
+
+<style>
+#bigball{position:fixed;left:50%;top:50%;width:46vmin;height:46vmin;margin:-23vmin 0 0 -23vmin;border-radius:50%;pointer-events:none;opacity:0;z-index:30;
+background:radial-gradient(circle at 34% 30%,#fff 0 10%,rgb(255 255 255/0) 30%),radial-gradient(circle,rgb(0 0 0/.13) 0 32%,transparent 36%) 0 0/9% 9%,radial-gradient(circle at 40% 36%,#fdfdfb,#dcdcd6 62%,#9b9b95);
+box-shadow:inset -3vmin -4vmin 6vmin rgb(0 0 0/.25),0 4vmin 8vmin rgb(0 0 0/.45)}
+#flash{position:fixed;inset:0;background:#fff8ea;opacity:0;pointer-events:none;z-index:31}
+</style>
+<button id="lb" aria-label="Close"></button>
+<div id="bigball"></div>
+<div id="flash"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* ====== EDIT ME: everything personal lives here ====== */
+const CONFIG = {
+  to: "Cody",
+  from: "",   // your name or nickname, shown after the sign-offs
+  note: {
+    title: "Dear Cody,",
+    paras: [
+      "Thank you for another amazing year. We did so many things together and travelled to so many countries together — skiing, EDC Las Vegas, Tomorrowland in Belgium, Europe, Napa, SF and so much more. I truly enjoyed every moment with you.",
+      "I want you to know that you are so inspiring to me. I've watched you work so hard this year for SV, and I'm so proud of you that it's becoming a success. What I love about you is that once you decide to do something, you do it with confidence, and then you succeed. Same with golf — you never give up.",
+      "You're fun, handsome and so successful, but the best part of you, the part I love most, is how hard you grind and how you never give up — and you never even show that to people.",
+      "Merry Christmas, Cody. I'm so glad I'm still here with you today."
+    ],
+    sign: ""
+  },
+  questions: [
+    { q: "Naughty or nice this year?", par: 4, yds: 412,
+      options: [
+        { t: "Nice — under par all year", r: "Santa checked the scorecard. Confirmed." },
+        { t: "A few bogeys", r: "Santa allows one mulligan." },
+        { t: "Depends on the round", r: "Honest answer. Accepted." } ] },
+    { q: "Best trip this year?", par: 3, yds: 178,
+      options: [
+        { t: "Tomorrowland", r: "Still recovering." },
+        { t: "EDC Vegas", r: "What happens in Vegas…" },
+        { t: "Europe", r: "Amsterdam forever." } ] },
+    { q: "Will you golf with me?", par: 5, yds: 543,
+      options: [
+        { t: "Yes, every weekend", r: "Tee time booked." },
+        { t: "Of course — I'll teach you", r: "Patient coach required." },
+        { t: "No", run: true } ] },
+    { q: "Who's the better golfer?", par: 4, yds: 389,
+      options: [
+        { t: "Me, obviously", r: "For now…" },
+        { t: "We're both great", r: "Diplomatic. I like it." },
+        { t: "You", run: true } ] },
+    { q: "Last hole. Ready for your present?", par: 3, yds: 25,
+      options: [
+        { t: "Ready", r: "Walk with me to the green…" },
+        { t: "Fore!", r: "Walk with me to the green…" } ] }
+  ],
+  photos: [
+    { src: "photos/1.jpg",  cap: "us in Amsterdam",      pos: "50% 58%" },
+    { src: "photos/2.jpg",  cap: "Napa!",                pos: "50% 45%" },
+    { src: "photos/3.jpg",  cap: "thinking about golf",  pos: "62% 30%" },
+    { src: "photos/4.jpg",  cap: "yacht day",            pos: "50% 45%" },
+    { src: "photos/5.jpg",  cap: "the thinker",          pos: "50% 35%" },
+    { src: "photos/6.jpg",  cap: "Tomorrowland",         pos: "50% 62%" },
+    { src: "photos/7.jpg",  cap: "work mode, always",    pos: "62% 55%" },
+    { src: "photos/8.jpg",  cap: "date night",           pos: "50% 30%" },
+    { src: "photos/9.jpg",  cap: "bruh",         pos: "45% 35%" },
+    { src: "photos/10.jpg", cap: "under the lasers",     pos: "50% 40%" },
+    { src: "photos/11.jpg", cap: "i like your smile",      pos: "50% 30%" },
+    { src: "photos/12.jpg", cap: "you + your phone",     pos: "50% 32%" },
+    { src: "photos/13.jpg", cap: "woahhhh",           pos: "50% 55%" },
+    { src: "photos/14.jpg", cap: "❄️",            pos: "48% 40%" },
+    { src: "photos/15.jpg", cap: "the three of us",      pos: "50% 58%" },
+    { src: "photos/16.jpg", cap: "dinner with the boys", pos: "50% 42%" },
+    { src: "photos/17.jpg", cap: "GIF material",         pos: "50% 38%" },
+    { src: "photos/18.jpg", cap: "Nagoya trip!",         pos: "50% 78%" },
+    { src: "photos/19.jpg", cap: "thank you for EDC",    pos: "50% 38%" },
+    { src: "photos/20.jpg", cap: "cute!",                pos: "50% 55%" },
+    { src: "photos/21.jpg", cap: "SV team :))",          pos: "50% 35%" },
+    { video: "vid/memory.mp4", poster: "vid/poster.jpg", cap: "scooter adventures", pos: "50% 45%" }
+  ],
+  closingTitle: "Here's to more rounds together,",
+  closing: ["Every photo here is one of my favorite memories. I can't wait to make next year's even better."],
+  closingSign: ""
+};
+/* ===================================================== */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+let state = { screen: 'intro', qi: 0 };
+
+/* ---------------- 3D course ---------------- */
+const G3 = (() => {
+  if (!window.THREE) return null;
+  const T = THREE;
+  let renderer;
+  try { renderer = new T.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' }); }
+  catch (e) { return null; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+  renderer.outputEncoding = T.sRGBEncoding;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+  const scene = new T.Scene();
+  const lin = h => new T.Color(h).convertSRGBToLinear();
+  scene.fog = new T.Fog(lin('#a8808a'), 70, 380);
+  const camera = new T.PerspectiveCamera(50, 1, 0.1, 2000);
+
+  /* noise + terrain */
+  const hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const noise = (x, z) => { const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf*xf*(3-2*xf), v = zf*zf*(3-2*zf);
+    const a = hash(xi, zi), b = hash(xi+1, zi), c = hash(xi, zi+1), d = hash(xi+1, zi+1);
+    return a + (b-a)*u + (c-a)*v + (a-b-c+d)*u*v; };
+  const fbm = (x, z) => { let s = 0, a = .5, f = 1; for (let i = 0; i < 4; i++) { s += a * noise(x*f, z*f); f *= 2.03; a *= .5; } return s / .9375; };
+  const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t*t*(3-2*t); };
+  const GR = { x: -25, z: -45 }, TEE = { x: 10, z: 58 };
+  const PATH = [[10, 58], [2, 12], [-25, -45]];
+  const segD = (px, pz, ax, az, bx, bz) => { const dx = bx-ax, dz = bz-az; const t = Math.max(0, Math.min(1, ((px-ax)*dx + (pz-az)*dz) / (dx*dx + dz*dz))); return Math.hypot(px - ax - t*dx, pz - az - t*dz); };
+  const fairD = (x, z) => Math.min(segD(x, z, ...PATH[0], ...PATH[1]), segD(x, z, ...PATH[1], ...PATH[2]));
+  const BUNK = [[-15.5, -39, 3.2], [-32, -36.5, 2.6], [-7, 2, 3.2], [8, 30, 2.4]];
+  const land = (x, z) => {
+    const coast = -14 + 5*Math.sin(z*.06) + 3*Math.sin(z*.17 + 1.3);
+    const a = Math.min(x - coast, z + 60);
+    const dp = 14 - Math.hypot(x + 26, z + 46);
+    return Math.max(a, dp) + (fbm(x*.11 + 3, z*.11) - .5) * 5;
+  };
+  const topH = (x, z) => 8 + (fbm(x*.025 + 7, z*.025 + 2) - .5) * 4 + Math.max(0, x - 20) * .05;
+  const gH = topH(GR.x, GR.z) + .1, tH = topH(TEE.x, TEE.z) + .1;
+  function H(x, z) {
+    const l = land(x, z), s = ss(-1.5, 2.5, l);
+    let h = -8 + (topH(x, z) + 8) * s;
+    h += (fbm(x*.45, z*.45) - .5) * 3.5 * s * (1 - s) * 4;
+    const gm = 1 - ss(7, 11, Math.hypot(x - GR.x, z - GR.z));
+    h += (gH + (x - GR.x) * .02 - h) * gm * s;
+    const tm = 1 - ss(3, 5, Math.hypot(x - TEE.x, z - TEE.z));
+    h += (tH - h) * tm * s;
+    for (const [bx, bz, r] of BUNK) h -= .7 * (1 - ss(r - .8, r + .3, Math.hypot(x - bx, z - bz))) * s;
+    return h;
+  }
+
+  const N = 300, W = 400;
+  const tg = new T.PlaneGeometry(W, W, N, N); tg.rotateX(-Math.PI / 2); tg.translate(40, 0, 0);
+  const P = tg.attributes.position;
+  for (let i = 0; i < P.count; i++) P.setY(i, H(P.getX(i), P.getZ(i)));
+  tg.computeVertexNormals();
+  const NO = tg.attributes.normal, cols = new Float32Array(P.count * 3);
+  const K = { wet: lin('#262523'), rock: lin('#4f4842'), rock2: lin('#7d7064'), rough: lin('#425a37'), rough2: lin('#2f4229'), fair: lin('#6a8f44'), fair2: lin('#77a04e'), fringe: lin('#7aa250'), green: lin('#89b157'), sand: lin('#d8c6a0'), snow: lin('#eef2f6') };
+  const c = new T.Color();
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), z = P.getZ(i), h = P.getY(i), ny = NO.getY(i), n1 = fbm(x*.3, z*.3);
+    if (h < .9) c.copy(K.wet);
+    else if (ny < .74) c.copy(K.rock).lerp(K.rock2, .5 + .5 * Math.sin(h * 2.2 + n1 * 5));
+    else {
+      c.copy(K.rough2).lerp(K.rough, fbm(x*.08 + 4, z*.08));
+      const fd = fairD(x, z), fm = 1 - ss(7.5, 9.5, fd);
+      const dG = Math.hypot(x - GR.x, z - GR.z), gm = 1 - ss(6.3, 7, dG), fr = 1 - ss(8, 9, dG);
+      const stripe = Math.floor((x*.35 + z*.94) / 4.5) % 2 === 0;
+      c.lerp(stripe ? K.fair : K.fair2, Math.max(fm, (1 - ss(3, 5, Math.hypot(x - TEE.x, z - TEE.z)))));
+      c.lerp(K.fringe, fr * (1 - gm)); c.lerp(K.green, gm);
+      let bm = 0; for (const [bx, bz, r] of BUNK) bm = Math.max(bm, 1 - ss(r - .5, r, Math.hypot(x - bx, z - bz)));
+      c.lerp(K.sand, bm);
+      const sn = ss(.5, .7, fbm(x*.42 + 11, z*.42)) * (1 - fm) * (1 - fr) * (1 - bm);
+      c.lerp(K.snow, Math.max(sn*.85, .08*(1 - gm)));
+      if (ny < .84) c.lerp(K.rock, (.84 - ny) / .1 * .6);
+    }
+    cols[i*3] = c.r; cols[i*3+1] = c.g; cols[i*3+2] = c.b;
+  }
+  tg.setAttribute('color', new T.BufferAttribute(cols, 3));
+  const grain = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'); const d = x.createImageData(128, 128);
+    for (let i = 0; i < d.data.length; i += 4) { const v = 205 + Math.random() * 50; d.data[i] = d.data[i+1] = d.data[i+2] = v; d.data[i+3] = 255; }
+    x.putImageData(d, 0, 0); const t = new T.CanvasTexture(cv); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(W / 3, W / 3); return t; })();
+  scene.add(new T.Mesh(tg, new T.MeshStandardMaterial({ vertexColors: true, map: grain, roughness: .95, metalness: 0 })));
+
+  /* sky */
+  const sunDir = new T.Vector3(-.45, .045, -1).normalize();
+  const sky = new T.Mesh(new T.SphereGeometry(900, 48, 24), new T.ShaderMaterial({
+    side: T.BackSide, depthWrite: false, uniforms: { uSun: { value: sunDir } },
+    vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `uniform vec3 uSun;varying vec3 vD;void main(){vec3 d=normalize(vD);float h=d.y;
+      vec3 zen=vec3(.06,.07,.17),up=vec3(.2,.18,.34),mid=vec3(.66,.4,.47),hor=vec3(1.,.67,.47);
+      vec3 c=mix(hor,mid,smoothstep(0.,.09,h));c=mix(c,up,smoothstep(.09,.32,h));c=mix(c,zen,smoothstep(.32,.85,h));
+      if(h<0.)c=mix(hor*.9,vec3(.3,.27,.34),smoothstep(0.,-.25,h));
+      float s=max(dot(d,uSun),0.);c+=vec3(1.,.66,.42)*pow(s,7.)*.35+vec3(1.,.82,.58)*pow(s,80.)*.7+vec3(1.,.95,.85)*smoothstep(.9993,.9996,s);
+      gl_FragColor=vec4(c,1.);}`
+  }));
+  scene.add(sky);
+
+  /* ocean */
+  const oceanU = { uTime: { value: 0 }, uSun: { value: sunDir } };
+  const ocean = new T.Mesh(new T.PlaneGeometry(1800, 1800, 220, 220), new T.ShaderMaterial({
+    uniforms: oceanU,
+    vertexShader: `uniform float uTime;varying vec3 vW;varying vec3 vN;
+      void main(){vec4 w=modelMatrix*vec4(position,1.);float h=0.;vec2 g=vec2(0.);
+      vec2 D[4];D[0]=vec2(.8,.6);D[1]=vec2(-.5,.86);D[2]=vec2(.2,-.98);D[3]=vec2(-.9,-.3);
+      float F[4];F[0]=.09;F[1]=.16;F[2]=.27;F[3]=.45;float A[4];A[0]=.45;A[1]=.22;A[2]=.1;A[3]=.05;
+      for(int i=0;i<4;i++){float p=dot(w.xz,D[i])*F[i]+uTime*(1.1+float(i)*.35);h+=A[i]*sin(p);g+=A[i]*F[i]*cos(p)*D[i];}
+      w.y+=h;vW=w.xyz;vN=normalize(vec3(-g.x,1.,-g.y));gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader: `uniform vec3 uSun;varying vec3 vW;varying vec3 vN;
+      void main(){vec3 V=normalize(cameraPosition-vW);vec3 N=normalize(vN);float fr=pow(1.-max(dot(N,V),0.),4.);
+      vec3 R=reflect(-V,N);vec3 sk=mix(vec3(.96,.62,.47),vec3(.33,.27,.42),clamp(R.y*3.,0.,1.));
+      vec3 col=mix(vec3(.05,.13,.17),sk,clamp(fr*.95+.06,0.,1.));
+      float s=max(dot(R,uSun),0.);col+=vec3(1.,.74,.48)*(pow(s,260.)*3.+pow(s,24.)*.3);
+      float d=length(cameraPosition-vW);col=mix(col,vec3(.66,.5,.53),smoothstep(70.,520.,d));
+      gl_FragColor=vec4(col,1.);}`
+  }));
+  ocean.rotation.x = -Math.PI / 2; ocean.position.y = -.2;
+  scene.add(ocean);
+
+  /* lights */
+  const sun = new T.DirectionalLight(0xffb58a, 2.3); sun.position.copy(sunDir).multiplyScalar(100); scene.add(sun);
+  scene.add(new T.HemisphereLight(0xa2a2d0, 0x3a2e28, .8));
+
+  /* glow texture */
+  const glowTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d');
+    const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(cv); })();
+
+  /* cypress trees */
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const trees = [];
+  for (let k = 0; k < 900 && trees.length < 34; k++) {
+    const x = 12 + rnd() * 80, z = -55 + rnd() * 150;
+    if (land(x, z) < 5 || fairD(x, z) < 14 || Math.hypot(x - GR.x, z - GR.z) < 15 || Math.hypot(x - TEE.x, z - TEE.z) < 9) continue;
+    if (trees.some(t => Math.hypot(t.x - x, t.z - z) < 7)) continue;
+    trees.push({ x, z, s: .8 + rnd() * .6, lights: rnd() < .25 });
+  }
+  trees.push({ x: -35, z: -53, s: 1.35, lights: true }, { x: -5.5, z: 31, s: 1.15, lights: true }, { x: -9, z: 44, s: .9, lights: false });
+  const blobs = [], snows = [], trunks = [], bulbs = [], bulbCols = [];
+  const leanDir = new T.Vector3(1, 0, .4).normalize();
+  for (const t of trees) {
+    const y = H(t.x, t.z), s = t.s;
+    trunks.push([t.x + leanDir.x * .6 * s, y + 1.3 * s, t.z + leanDir.z * .6 * s, s]);
+    const n = 5 + Math.floor(rnd() * 3);
+    for (let i = 0; i < n; i++) {
+      const tier = Math.min(i, 3), side = i > 3;
+      const hh = (2.7 + tier * .5 + rnd() * .35 - (side ? .5 : 0)) * s, off = (tier * .75 + rnd() * .5) * s;
+      const a0 = rnd() * 6.28, sp = side ? 2.2 * s : .6 * s;
+      const bx = t.x + leanDir.x * off + Math.cos(a0) * sp, bz = t.z + leanDir.z * off + Math.sin(a0) * sp;
+      const sx = ((side ? 1.8 : 3.3 - tier * .5) + rnd() * .6) * s, sz = ((side ? 1.6 : 2.7 - tier * .4) + rnd() * .5) * s;
+      blobs.push([bx, y + hh, bz, sx, 1 * s, sz, a0]);
+      snows.push([bx, y + hh + .62 * s, bz, sx * .68, .26 * s, sz * .62, a0]);
+      if (t.lights) for (let j = 0; j < 14; j++) {
+        const a = rnd() * Math.PI * 2;
+        bulbs.push(bx + Math.cos(a) * sx * .95, y + hh - .2 * s + (rnd() - .5) * .5, bz + Math.sin(a) * sz * .95);
+        const pick = rnd(); bulbCols.push(pick < .6 ? [1, .78, .45] : pick < .85 ? [1, .55, .25] : [.95, .2, .2]);
+      }
+    }
+  }
+  const M = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), Sc = new T.Vector3();
+  const blobGeo = new T.IcosahedronGeometry(1, 1);
+  const mkInst = (geo, mat, arr, fn) => { const im = new T.InstancedMesh(geo, mat, arr.length); arr.forEach((a, i) => { fn(a); im.setMatrixAt(i, M); }); im.instanceMatrix.needsUpdate = true; scene.add(im); };
+  const UP = new T.Vector3(0, 1, 0);
+  mkInst(blobGeo, new T.MeshStandardMaterial({ color: lin('#22392b'), roughness: 1, flatShading: true }), blobs, a => { Q.setFromAxisAngle(UP, a[6]); M.compose(V.set(a[0], a[1], a[2]), Q, Sc.set(a[3], a[4], a[5])); });
+  mkInst(blobGeo, new T.MeshStandardMaterial({ color: lin('#e3e9ef'), roughness: .9, flatShading: true }), snows, a => { Q.setFromAxisAngle(UP, a[6]); M.compose(V.set(a[0], a[1], a[2]), Q, Sc.set(a[3], a[4], a[5])); });
+  const trunkQ = new T.Quaternion().setFromAxisAngle(new T.Vector3(-leanDir.z, 0, leanDir.x), -.35);
+  mkInst(new T.CylinderGeometry(.18, .32, 3, 6), new T.MeshStandardMaterial({ color: lin('#3b2e26'), roughness: 1 }), trunks, a => { M.compose(V.set(a[0], a[1], a[2]), trunkQ, Sc.set(a[3], a[3], a[3])); });
+  const bulbGeo = new T.BufferGeometry();
+  bulbGeo.setAttribute('position', new T.Float32BufferAttribute(bulbs, 3));
+  const baseCols = bulbCols.flat(), liveCols = new Float32Array(baseCols);
+  bulbGeo.setAttribute('color', new T.BufferAttribute(liveCols, 3));
+  const bulbPts = new T.Points(bulbGeo, new T.PointsMaterial({ size: .55, map: glowTex, vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
+  scene.add(bulbPts);
+
+  /* flag + cup */
+  const pin = new T.Vector3(GR.x + .6, H(GR.x + .6, GR.z - .4), GR.z - .4);
+  const pole = new T.Mesh(new T.CylinderGeometry(.035, .035, 3.2, 8), new T.MeshStandardMaterial({ color: 0xf2f0ea, roughness: .4 }));
+  pole.position.set(pin.x, pin.y + 1.6, pin.z); scene.add(pole);
+  const cup = new T.Mesh(new T.CircleGeometry(.14, 20), new T.MeshBasicMaterial({ color: 0x0a0a0a }));
+  cup.rotation.x = -Math.PI / 2; cup.position.set(pin.x, pin.y + .03, pin.z); scene.add(cup);
+  const flagTex = (() => { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 160; const x = cv.getContext('2d');
+    x.fillStyle = '#7a1220'; x.fillRect(0, 0, 256, 160); x.fillStyle = '#f4efe4'; x.font = 'italic 600 92px "Cormorant Garamond", Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('25', 128, 86);
+    const t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; return t; })();
+  const flagGeo = new T.PlaneGeometry(1.4, .88, 14, 6); flagGeo.translate(.7, 0, 0);
+  const flagBase = Float32Array.from(flagGeo.attributes.position.array);
+  const flag = new T.Mesh(flagGeo, new T.MeshStandardMaterial({ map: flagTex, side: T.DoubleSide, roughness: .8 }));
+  flag.position.set(pin.x, pin.y + 2.74, pin.z); flag.rotation.y = .9; scene.add(flag);
+
+  /* present */
+  const B = new T.Vector3(GR.x + 2.4, 0, GR.z + 1.8); B.y = H(B.x, B.z);
+  const present = new T.Group(); present.position.copy(B); present.visible = false; scene.add(present);
+  const wine = new T.MeshStandardMaterial({ color: lin('#7a1220'), roughness: .55 });
+  const gold = new T.MeshStandardMaterial({ color: lin('#c9a45c'), roughness: .3, metalness: .85 });
+  const body = new T.Group(); present.add(body);
+  const bx = (w, h, d, m, y) => { const ms = new T.Mesh(new T.BoxGeometry(w, h, d), m); ms.position.y = y; return ms; };
+  body.add(bx(1.1, .9, 1.1, wine, .45), bx(1.12, .91, .16, gold, .45), bx(.16, .91, 1.12, gold, .45));
+  const lid = new T.Group(); lid.position.y = .9; present.add(lid);
+  lid.add(bx(1.22, .26, 1.22, wine, .13), bx(1.24, .27, .17, gold, .13), bx(.17, .27, 1.24, gold, .13));
+  for (const r of [-.8, .8]) { const tor = new T.Mesh(new T.TorusGeometry(.22, .055, 8, 24), gold); tor.position.set(Math.sign(r) * .17, .4, 0); tor.rotation.set(0, Math.PI / 2, r); lid.add(tor); }
+  const beam = new T.Mesh(new T.CylinderGeometry(.45, .6, 16, 24, 1, true), new T.MeshBasicMaterial({ color: 0xffd08a, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }));
+  beam.position.set(0, 8.6, 0); present.add(beam);
+  const pLight = new T.PointLight(0xffc27a, 0, 14, 2); pLight.position.set(0, 1.6, 0); present.add(pLight);
+
+  /* ball + tracer */
+  const ballTex = (() => { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 128);
+    for (let j = 0; j < 12; j++) for (let i = 0; i < 26; i++) { const g = x.createRadialGradient(i*10 + (j%2)*5, j*11 + 5, 0, i*10 + (j%2)*5, j*11 + 5, 4.5); g.addColorStop(0, '#888'); g.addColorStop(1, '#fff'); x.fillStyle = g; x.beginPath(); x.arc(i*10 + (j%2)*5, j*11 + 5, 4.5, 0, 7); x.fill(); }
+    return new T.CanvasTexture(cv); })();
+  const ball = new T.Mesh(new T.SphereGeometry(.28, 32, 20), new T.MeshStandardMaterial({ color: 0xffffff, roughness: .35, bumpMap: ballTex, bumpScale: .015 }));
+  ball.position.set(TEE.x, tH + .3, TEE.z); scene.add(ball);
+  const ballGlow = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xffe2b0, transparent: true, opacity: .55, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+  ballGlow.scale.set(1.6, 1.6, 1); ball.add(ballGlow);
+  const tracerMat = new T.MeshBasicMaterial({ color: 0xffcf7a, transparent: true, opacity: .95, blending: T.AdditiveBlending, depthWrite: false, fog: false });
+  let tracer = null;
+  function makeTracer(curve) {
+    if (tracer) { scene.remove(tracer); tracer.geometry.dispose(); }
+    tracer = new T.Mesh(new T.TubeGeometry(curve, 240, .09, 6, false), tracerMat); tracer.geometry.setDrawRange(0, 0); tracer.frustumCulled = false; scene.add(tracer);
+  }
+  const setTracer = k => tracer && tracer.geometry.setDrawRange(0, Math.floor(k * 240) * 36);
+
+  /* snow */
+  const SN = 1600, snowPos = new Float32Array(SN * 3), snowSp = new Float32Array(SN);
+  for (let i = 0; i < SN; i++) { snowPos[i*3] = (Math.random() - .5) * 70; snowPos[i*3+1] = Math.random() * 40; snowPos[i*3+2] = (Math.random() - .5) * 70; snowSp[i] = .8 + Math.random() * 1.4; }
+  const snowGeo = new T.BufferGeometry(); snowGeo.setAttribute('position', new T.BufferAttribute(snowPos, 3));
+  const snow = new T.Points(snowGeo, new T.PointsMaterial({ size: .22, map: glowTex, color: 0xffffff, transparent: true, opacity: .85, depthWrite: false, fog: false }));
+  snow.frustumCulled = false; scene.add(snow);
+
+  /* camera shots */
+  const v3 = (x, y, z) => new T.Vector3(x, y, z);
+  const SHOTS = {
+    intro: { p: v3(40, 34, 90), t: v3(-20, 3, -38) },
+    tee:   { p: v3(15, tH + 2.6, 68), t: v3(4, tH + 4, 40) },
+    note:  { p: v3(-4, 15, -20), t: v3(-46, 5, -72) },
+    q0:    { p: v3(16, 13, 42), t: v3(-6, 6, 0) },
+    q1:    { p: v3(-32, 5, 18), t: v3(-8, 7, -12) },
+    q2:    { p: v3(-12, 26, -26), t: v3(-25, 8, -46) },
+    q3:    { p: v3(-48, 13, -72), t: v3(-6, 8, -18) },
+    q4:    { p: v3(46, 52, 24), t: v3(-20, 4, -40) },
+    gift:  { p: v3(B.x + 4.5, B.y + 3, B.z + 7.5), t: v3(B.x - .6, B.y + 1, B.z - .6) },
+    reveal:{ p: v3(B.x + 7, B.y + 5, B.z + 11), t: v3(B.x - 2, B.y + 2.5, B.z - 3) }
+  };
+  const curP = SHOTS.intro.p.clone(), curT = SHOTS.intro.t.clone();
+  let tw = null, mode = 'shot', chase = null, driftAmp = 1, driftCur = 1;
+  const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  // gentle hand-held drift, kept separate from the shot so cuts never jump
+  const drift = t => { const a = reduce ? 0 : driftCur; return new T.Vector3(Math.sin(t * .13) * 1.4 * a + ptr.sx * 2 * a, Math.sin(t * .17) * .5 * a - ptr.sy * a, Math.cos(t * .11) * 1.4 * a); };
+  function shot(name, dur = 2600) {
+    const s = SHOTS[name];
+    if (mode !== 'shot') { curP.copy(camera.position).sub(drift(performance.now() / 1000)); curT.copy(lookT); mode = 'shot'; }
+    if (reduce || dur === 0) { curP.copy(s.p); curT.copy(s.t); tw = null; return; }
+    tw = { fp: curP.clone(), ft: curT.clone(), tp: s.p, tt: s.t, t0: performance.now(), dur };
+  }
+  const lookT = curT.clone();
+  const ptr = { x: 0, y: 0, sx: 0, sy: 0 };
+  addEventListener('pointermove', e => { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = e.clientY / innerHeight * 2 - 1; });
+
+  /* tiny animation runner */
+  const anims = [];
+  const anim = (dur, fn) => new Promise(res => { if (reduce) { fn(1); res(); return; } anims.push({ t0: performance.now(), dur, fn, res }); });
+  const spin = (dt) => { ball.rotation.x -= dt * 18; ball.rotation.z += dt * 4; };
+
+  /* ball flights: positions follow arc length, so speed changes are gradual */
+  async function teeShot() {
+    shot('tee', 1500); await sleep(1600);
+    ball.position.set(TEE.x, tH + .3, TEE.z); ball.visible = true;
+    const end = v3(pin.x + 1.1, pin.y + .28, pin.z + .9);
+    const curve = new T.QuadraticBezierCurve3(ball.position.clone(), v3(-6, 62, 6), end);
+    makeTracer(curve);
+    chase = { curve, fp: camera.position.clone(), ft: lookT.clone(), off: v3(2.1, 1.7, -.6), k: 0 }; mode = 'chase';
+    let pe = 0;
+    await anim(4600, e => { const k = 1 - Math.pow(1 - e, 1.6); ball.position.copy(curve.getPointAt(k)); setTracer(k); chase.k = k; spin((e - pe) * 4.6 * (1 - e)); pe = e; });
+    // soft check-and-roll toward the cup with two small, decaying bounces
+    await anim(1400, e => { const r = 1 - Math.pow(1 - e, 3); ball.position.set(end.x - .9 * r, end.y + Math.abs(Math.sin(e * Math.PI * 2)) * .35 * Math.pow(1 - e, 2), end.z - .7 * r); });
+  }
+  // ball flies at the camera and stops exactly where the on-screen ball takes over
+  const HAND = 4.6, HAND_V = 9;
+  async function ballAtCamera(from, dur = 1400) {
+    const dir = new T.Vector3(); camera.getWorldDirection(dir);
+    const to = camera.position.clone().add(dir.multiplyScalar(HAND));
+    const mid = from.clone().lerp(to, .5); mid.y += 2.5;
+    const curve = new T.QuadraticBezierCurve3(from.clone(), mid, to);
+    makeTracer(curve); tracer.visible = true; ball.visible = true;
+    const L = curve.getLength(), Ts = dur / 1000, v1 = HAND_V, v0 = Math.max(v1, 2 * L / Ts - v1);
+    await anim(dur, e => { const k = Math.min(1, (v0 * e * Ts + (v1 - v0) * Ts * e * e / 2) / L); ball.position.copy(curve.getPointAt(k)); setTracer(k); ball.rotation.x -= .25; });
+    const p = ball.position.clone().project(camera);
+    const r = .28 / ball.position.distanceTo(camera.position) / Math.tan(camera.fov * Math.PI / 360) * innerHeight / 2;
+    ball.visible = false; tracer.visible = false;
+    return { x: p.x * innerWidth / 2, y: -p.y * innerHeight / 2, r, d: HAND, v: HAND_V };
+  }
+
+  /* gift */
+  function resetGift() {
+    present.visible = true; lid.position.set(0, .9, 0); lid.rotation.set(0, 0, 0); beam.material.opacity = 0; pLight.intensity = 0; present.rotation.set(0, -.5, 0); present.scale.setScalar(1);
+  }
+  async function dropGift() {
+    resetGift(); await anim(1100, e => { const b = 1 - Math.pow(1 - e, 3); present.position.y = B.y + 14 * (1 - b) + Math.sin(Math.min(e * 1.3, 1) * Math.PI) * 0; present.rotation.y = -.5 + (1 - b) * 3; });
+    present.position.y = B.y;
+  }
+  const wobble = () => anim(450, e => { const d = Math.sin(e * Math.PI * 5) * (1 - e) * .25; present.rotation.z = d; present.rotation.x = d * .6; present.scale.setScalar(1 + Math.sin(e * Math.PI) * .08); });
+  async function openGift() {
+    await anim(1000, e => { const k = ease(e); lid.position.set(2.2 * k, .9 + 5 * Math.sin(k * Math.PI * .6), -1 * k); lid.rotation.set(k * 2, 0, -k * 2.6); beam.material.opacity = .32 * k; pLight.intensity = 9 * k; });
+    const from = present.position.clone(); from.y += 1;
+    return ballAtCamera(from, 1300);
+  }
+
+  /* resize + loop */
+  function size() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 62 : 48; camera.updateProjectionMatrix(); }
+  addEventListener('resize', size); size();
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now; const t = now / 1000;
+    for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i], e = Math.min(1, (now - a.t0) / a.dur); a.fn(e); if (e >= 1) { anims.splice(i, 1); a.res(); } }
+    oceanU.uTime.value = t;
+    const fp = flagGeo.attributes.position;
+    for (let i = 0; i < fp.count; i++) { const x = flagBase[i*3]; fp.setZ(i, Math.sin(x * 4 - t * 5) * .09 * x + Math.sin(x * 9 - t * 7) * .03 * x); }
+    fp.needsUpdate = true; flagGeo.computeVertexNormals();
+    for (let i = 0; i < liveCols.length / 3; i++) { const f = .55 + .45 * Math.sin(t * 2.2 + i * 1.7); liveCols[i*3] = baseCols[i*3] * f; liveCols[i*3+1] = baseCols[i*3+1] * f; liveCols[i*3+2] = baseCols[i*3+2] * f; }
+    bulbGeo.attributes.color.needsUpdate = true;
+    ptr.sx += (ptr.x - ptr.sx) * .05; ptr.sy += (ptr.y - ptr.sy) * .05;
+    driftCur += (driftAmp - driftCur) * (1 - Math.exp(-dt * 1.5));
+    if (mode === 'chase' && chase) {
+      // camera rides the same arc a little behind the ball: no lag, no jitter
+      const k = chase.k || 0, b = ease(Math.min(1, k / .18));
+      const want = chase.curve.getPointAt(Math.max(0, k - .05)).add(chase.off);
+      camera.position.lerpVectors(chase.fp, want, b);
+      lookT.lerpVectors(chase.ft, ball.position, b);
+    } else {
+      if (tw) { const e = ease(Math.min(1, (now - tw.t0) / tw.dur)); curP.lerpVectors(tw.fp, tw.tp, e); curT.lerpVectors(tw.ft, tw.tt, e); if (e >= 1) tw = null; }
+      camera.position.copy(curP).add(drift(t));
+      lookT.copy(curT);
+    }
+    const gy = H(camera.position.x, camera.position.z) + 1.6; if (camera.position.y < gy) camera.position.y = gy;
+    camera.lookAt(lookT);
+    sky.position.copy(camera.position);
+    for (let i = 0; i < SN; i++) {
+      let y = snowPos[i*3+1] - snowSp[i] * dt * 2.2; if (y < camera.position.y - 20) y += 40;
+      snowPos[i*3+1] = y; snowPos[i*3] += Math.sin(t * .7 + i) * dt * .4;
+      const dx = snowPos[i*3] - camera.position.x, dz = snowPos[i*3+2] - camera.position.z;
+      if (dx > 35) snowPos[i*3] -= 70; else if (dx < -35) snowPos[i*3] += 70;
+      if (dz > 35) snowPos[i*3+2] -= 70; else if (dz < -35) snowPos[i*3+2] += 70;
+      if (Math.abs(y - camera.position.y) > 25) snowPos[i*3+1] = camera.position.y + (Math.random() - .3) * 30;
+    }
+    snowGeo.attributes.position.needsUpdate = true;
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  camera.position.copy(curP); lookT.copy(curT);
+  requestAnimationFrame(frame);
+  return { shot, teeShot, ballAtCamera, dropGift, wobble, openGift, resetGift, present, ball, pin, setDrift: a => driftAmp = a, hideBall: () => { ball.visible = false; if (tracer) tracer.visible = false; }, hideTracer: () => { if (tracer) tracer.visible = false; } };
+})();
+
+/* ---------------- out-of-screen ball ---------------- */
+// continues the 3D ball's approach on screen: same size, same speed, real perspective growth
+async function burstBall(h = { x: 0, y: 0, r: 40, d: 4.6, v: 9 }){
+  const bb = $('bigball');
+  if (reduce || !bb.animate) return;
+  const D = bb.offsetWidth || 300, s0 = 2 * h.r / D, end = .28, T2 = (h.d - end) / h.v, n = 24, frames = [];
+  for (let i = 0; i <= n; i++) {
+    const u = i / n, d = h.d - h.v * T2 * u, s = s0 * h.d / d, c = h.d / d;
+    frames.push({ transform: `translate(${h.x * (1 - u)}px,${h.y * (1 - u)}px) scale(${s})`, opacity: u < .8 ? 1 : 1 - (u - .8) / .2, filter: `blur(${u < .7 ? 0 : (u - .7) * 40}px)` });
+  }
+  bb.style.opacity = 1;
+  const a = bb.animate(frames, { duration: T2 * 1000, easing: 'linear' });
+  setTimeout(shake, T2 * 700);
+  await a.finished; bb.style.opacity = 0;
+}
+function shake(){ if (reduce) return; $('gl').animate([{transform:'translate(0,0)'},{transform:'translate(-9px,5px)'},{transform:'translate(7px,-5px)'},{transform:'translate(-4px,2px)'},{transform:'translate(0,0)'}], { duration: 380, easing: 'ease-out' }); }
+const flash = () => !reduce && $('flash').animate([{ opacity: 0 }, { opacity: .95, offset: .25 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' }).finished;
+
+/* ---------------- UI ---------------- */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  state.screen = id;
+  const el = $(id).querySelector('.panel'); if (el && !reduce) { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
+}
+addEventListener('pointermove', e => {
+  const r = document.documentElement.style;
+  r.setProperty('--ry', ((e.clientX / innerWidth - .5) * 8).toFixed(2) + 'deg');
+  r.setProperty('--rx', ((.5 - e.clientY / innerHeight) * 6).toFixed(2) + 'deg');
+});
+
+$('noteCard').innerHTML = `<h2>${esc(CONFIG.note.title)}</h2>${CONFIG.note.paras.map(p => `<p>${esc(p)}</p>`).join('')}${(CONFIG.note.sign + ' ' + CONFIG.from).trim() ? `<p class="sig">${esc((CONFIG.note.sign + ' ' + CONFIG.from).trim())}</p>` : ''}<button class="btn" id="toQuiz">Play the five holes</button>`;
+
+let busy = false;
+$('start').addEventListener('click', async () => {
+  if (busy) return; busy = true;
+  show('flight'); $('flightTxt').textContent = 'Fore…';
+  if (G3) { await G3.teeShot(); $('flightTxt').textContent = 'On the green.'; await sleep(700); G3.shot('note', 3000); }
+  show('note'); busy = false;
+});
+$('ui').addEventListener('click', e => {
+  if (e.target.id === 'toQuiz') { state.qi = 0; renderQ(); goQuiz(); }
+});
+function goQuiz(){ show('quiz'); if (G3) { G3.hideTracer(); G3.shot('q' + (state.qi % 5), 2600); } }
+
+function renderQ(){
+  const Q = CONFIG.questions[state.qi], last = state.qi === CONFIG.questions.length - 1;
+  $('prog').innerHTML = CONFIG.questions.map((_, i) => `<i class="${i <= state.qi ? 'd' : ''}"></i>`).join('');
+  $('qnum').textContent = `Hole ${state.qi + 1} of ${CONFIG.questions.length} · ${Q.yds} yds`;
+  $('par').textContent = `Par ${Q.par}`;
+  $('qtext').textContent = Q.q;
+  $('opts').innerHTML = Q.options.map((o, i) => `<button class="opt${o.run ? ' run' : ''}" data-i="${i}">${esc(o.t)}</button>`).join('');
+  $('reply').classList.remove('on'); $('reply').textContent = '';
+  $('next').classList.remove('on');
+  $('next').textContent = last ? 'Walk to the green' : 'Next hole';
+}
+// the joke answer slides sideways inside its own row, so it never covers a real answer
+function dodge(b){
+  const lines = ['Out of bounds', 'Not an option', 'Lost ball', 'Penalty stroke', 'Try again'];
+  b.textContent = lines[Math.floor(Math.random() * lines.length)];
+  const room = Math.max(0, $('opts').clientWidth - b.offsetWidth);
+  const cur = parseFloat(b.dataset.x || 0);
+  let x = Math.random() * room;
+  if (Math.abs(x - cur) < room * .35) x = cur > room / 2 ? x * .3 : room - (room - x) * .3;
+  b.dataset.x = x; b.style.transform = `translateX(${x}px)`;
+}
+$('opts').addEventListener('pointerover', e => { const b = e.target.closest('.opt.run'); if (b && e.pointerType === 'mouse') dodge(b); });
+$('opts').addEventListener('pointerdown', e => { const b = e.target.closest('.opt.run'); if (b) { e.preventDefault(); dodge(b); } });
+$('opts').addEventListener('click', e => {
+  const b = e.target.closest('.opt'); if (!b) return;
+  if (b.classList.contains('run')) { dodge(b); return; }
+  const o = CONFIG.questions[state.qi].options[+b.dataset.i];
+  document.querySelectorAll('.opt').forEach(x => x.classList.toggle('pick', x === b));
+  $('reply').textContent = o.r || ''; $('reply').classList.add('on');
+  $('next').classList.add('on');
+});
+$('next').addEventListener('click', () => {
+  if (state.qi < CONFIG.questions.length - 1) { state.qi++; renderQ(); goQuiz(); }
+  else openGiftScreen();
+});
+
+/* gift */
+let taps = 0;
+async function openGiftScreen(){
+  taps = 0; $('hint').textContent = 'Tap the present';
+  show('giftScreen');
+  if (G3) { G3.hideBall(); G3.shot('gift', 2800); await sleep(900); G3.dropGift(); }
+}
+$('giftHit').addEventListener('click', async () => {
+  if (busy) return;
+  taps++;
+  if (taps < 3) { $('hint').textContent = taps === 1 ? 'Something rattles inside…' : 'Once more'; G3 && G3.wobble(); return; }
+  busy = true; $('hint').textContent = '';
+  let from = { x: 0, y: 0 };
+  if (G3) from = await G3.openGift();
+  await burstBall(from);
+  flash();
+  revealPhotos(); busy = false;
+});
+
+const posStyle = p => `object-position:${esc(p.pos || '50% 50%')}`;
+function polHTML(p, i, tag = 'button', big = false){
+  let img;
+  if (p.video) img = big
+    ? `<video class="ph" src="${esc(p.video)}" poster="${esc(p.poster || '')}" controls autoplay playsinline loop></video>`
+    : `<span class="vwrap"><video class="ph" src="${esc(p.video)}" poster="${esc(p.poster || '')}" style="${posStyle(p)}" muted autoplay loop playsinline preload="metadata"></video><span class="play">▶ Tap for sound</span></span>`;
+  else img = `<img class="ph" src="${esc(p.src)}" alt="${esc(p.cap)}" style="${posStyle(p)}" loading="lazy">`;
+  return `<${tag} class="pol" data-i="${i}">${img}<p>${esc(p.cap)}</p></${tag}>`;
+}
+function revealPhotos(){
+  show('reveal'); $('reveal').scrollTop = 0;
+  if (G3) { G3.shot('reveal', 3200); G3.setDrift(2.2); }
+  const wrap = $('photos');
+  wrap.innerHTML = CONFIG.photos.map((p, i) => polHTML(p, i)).join('');
+  const L = $('closing'); L.classList.remove('on');
+  L.innerHTML = `<h3>${esc(CONFIG.closingTitle)}</h3>${CONFIG.closing.map(p => `<p>${esc(p)}</p>`).join('')}${(CONFIG.closingSign + ' ' + CONFIG.from).trim() ? `<p class="sig">${esc((CONFIG.closingSign + ' ' + CONFIG.from).trim())}</p>` : ''}`;
+  const cx = innerWidth / 2, cy = innerHeight * .55;
+  [...wrap.children].forEach((el, i) => {
+    const r = el.getBoundingClientRect(), rot = (Math.random() * 8 - 4).toFixed(1);
+    el.style.transform = `rotate(${rot}deg)`;
+    if (reduce || !el.animate) return;
+    const dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
+    el.animate([
+      { transform: `translate3d(${dx}px,${dy}px,-1800px) rotateY(${180 + Math.random() * 180}deg) rotateX(40deg)`, opacity: 0 },
+      { opacity: 1, offset: .2 },
+      { transform: `translate3d(0,0,220px) rotate(${rot}deg)`, offset: .75 },
+      { transform: `rotate(${rot}deg)`, opacity: 1 }
+    ], { duration: 1300, delay: 200 + i * 140, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'backwards' });
+  });
+  setTimeout(() => L.classList.add('on'), reduce ? 0 : CONFIG.photos.length * 140 + 1300);
+}
+$('photos').addEventListener('click', e => {
+  const b = e.target.closest('.pol'); if (!b) return;
+  const i = +b.dataset.i;
+  $('lb').innerHTML = polHTML(CONFIG.photos[i], i, 'div', true); $('lb').classList.add('on');
+});
+function closeLb(){ $('lb').classList.remove('on'); $('lb').innerHTML = ''; }
+$('lb').addEventListener('click', e => { if (!e.target.closest('video')) closeLb(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+$('again').addEventListener('click', () => { G3 && G3.setDrift(1); openGiftScreen(); });
+
+/* intro: a ball flies out of the screen */
+if (G3 && !reduce) setTimeout(async () => {
+  if (state.screen !== 'intro') return;
+  const from = G3.pin.clone(); from.y += 1.5;
+  const p = await G3.ballAtCamera(from, 2100);
+  burstBall(p);
+}, 1600);
+
+/* keep place across page updates */
+function start(d){
+  if (!d || !d.screen || d.screen === 'intro' || d.screen === 'flight') return;
+  state.qi = d.qi | 0;
+  if (d.screen === 'note') { show('note'); G3 && G3.shot('note', 0); }
+  else if (d.screen === 'quiz') { renderQ(); show('quiz'); G3 && G3.shot('q' + (state.qi % 5), 0); }
+  else if (d.screen === 'giftScreen') openGiftScreen();
+  else if (d.screen === 'reveal') { G3 && G3.resetGift(); revealPhotos(); }
+}
+window.claude?.hot?.snapshot(() => state);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
